@@ -14,7 +14,9 @@ export const CITY_COORDS: Record<string, { lat: number; lng: number; defaultAddr
 
 export const config = {
   port: Number(process.env.PORT ?? 3000),
-  dbPath: process.env.DB_PATH ?? path.resolve(process.cwd(), 'twiggy.db'),
+  dbPath:
+    process.env.DB_PATH ??
+    (process.env.VERCEL ? '/tmp/twiggy.db' : path.resolve(process.cwd(), 'twiggy.db')),
   datasetDir:
     process.env.DATASET_DIR ??
     path.resolve(process.cwd(), '1797832421911-twiggy_genie_v1/twiggy_genie_v1'),
