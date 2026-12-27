@@ -27,7 +27,7 @@ import {
   VolumeX,
   Wrench,
 } from 'lucide-react';
-import { api, getStoredToken, setStoredToken, streamChat, type Preferences } from './api';
+import { api, apiUrl, getStoredToken, setStoredToken, streamChat, type Preferences } from './api';
 import type {
   CartSummary,
   ChatMessage,
@@ -45,23 +45,26 @@ const ALLERGEN_OPTIONS = ['peanut', 'tree_nut', 'dairy', 'gluten', 'soy', 'egg',
 const CITIES = ['Bengaluru', 'Mumbai', 'Delhi', 'Hyderabad', 'Chennai', 'Pune'];
 const ORDER_STEPS: OrderStatus[] = ['PLACED', 'ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED'];
 
+const BASE = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
+const imgUrl = (file: string) => `${BASE}images/${file}`;
+
 const CUISINES: { name: string; image: string; gradient: string }[] = [
-  { name: 'All', image: '/images/hero-feast.jpg', gradient: 'linear-gradient(135deg, #1f2937, #4b5563)' },
-  { name: 'Biryani', image: '/images/biryani.jpg', gradient: 'linear-gradient(135deg, #9a3412, #ea580c)' },
-  { name: 'South Indian', image: '/images/south-indian.jpg', gradient: 'linear-gradient(135deg, #14532d, #16a34a)' },
-  { name: 'North Indian', image: '/images/north-indian.jpg', gradient: 'linear-gradient(135deg, #7c2d12, #dc2626)' },
-  { name: 'Chinese', image: '/images/chinese.jpg', gradient: 'linear-gradient(135deg, #881337, #e11d48)' },
-  { name: 'Street Food', image: '/images/street-food.jpg', gradient: 'linear-gradient(135deg, #854d0e, #eab308)' },
-  { name: 'Healthy', image: '/images/healthy.jpg', gradient: 'linear-gradient(135deg, #065f46, #10b981)' },
-  { name: 'Desserts', image: '/images/desserts.jpg', gradient: 'linear-gradient(135deg, #6b21a8, #d946ef)' },
-  { name: 'Seafood', image: '/images/seafood.jpg', gradient: 'linear-gradient(135deg, #0c4a6e, #0284c7)' },
+  { name: 'All', image: imgUrl('hero-feast.jpg'), gradient: 'linear-gradient(135deg, #1f2937, #4b5563)' },
+  { name: 'Biryani', image: imgUrl('biryani.jpg'), gradient: 'linear-gradient(135deg, #9a3412, #ea580c)' },
+  { name: 'South Indian', image: imgUrl('south-indian.jpg'), gradient: 'linear-gradient(135deg, #14532d, #16a34a)' },
+  { name: 'North Indian', image: imgUrl('north-indian.jpg'), gradient: 'linear-gradient(135deg, #7c2d12, #dc2626)' },
+  { name: 'Chinese', image: imgUrl('chinese.jpg'), gradient: 'linear-gradient(135deg, #881337, #e11d48)' },
+  { name: 'Street Food', image: imgUrl('street-food.jpg'), gradient: 'linear-gradient(135deg, #854d0e, #eab308)' },
+  { name: 'Healthy', image: imgUrl('healthy.jpg'), gradient: 'linear-gradient(135deg, #065f46, #10b981)' },
+  { name: 'Desserts', image: imgUrl('desserts.jpg'), gradient: 'linear-gradient(135deg, #6b21a8, #d946ef)' },
+  { name: 'Seafood', image: imgUrl('seafood.jpg'), gradient: 'linear-gradient(135deg, #0c4a6e, #0284c7)' },
 ];
 
 function getCuisineMeta(cuisine: string) {
   return (
     CUISINES.find((c) => c.name.toLowerCase() === cuisine.toLowerCase()) ?? {
       name: cuisine,
-      image: '/images/hero-feast.jpg',
+      image: imgUrl('hero-feast.jpg'),
       gradient: 'linear-gradient(135deg, #334155, #64748b)',
     }
   );
@@ -69,14 +72,14 @@ function getCuisineMeta(cuisine: string) {
 
 function getDishImage(dishName: string, fallbackCuisine: string): string {
   const n = dishName.toLowerCase();
-  if (n.includes('biryani') || n.includes('pulao')) return '/images/biryani.jpg';
-  if (n.includes('dosa') || n.includes('idli') || n.includes('vada') || n.includes('upma') || n.includes('uttapam')) return '/images/south-indian.jpg';
-  if (n.includes('noodle') || n.includes('fried rice') || n.includes('manchurian') || n.includes('momos') || n.includes('chilli')) return '/images/chinese.jpg';
-  if (n.includes('prawn') || n.includes('fish') || n.includes('crab') || n.includes('seafood')) return '/images/seafood.jpg';
-  if (n.includes('gulab') || n.includes('cake') || n.includes('ice cream') || n.includes('kheer') || n.includes('dessert') || n.includes('brownie') || n.includes('halwa') || n.includes('rasmalai')) return '/images/desserts.jpg';
-  if (n.includes('salad') || n.includes('bowl') || n.includes('soup') || n.includes('sprout')) return '/images/healthy.jpg';
-  if (n.includes('chaat') || n.includes('puri') || n.includes('samosa') || n.includes('pav') || n.includes('vada pav')) return '/images/street-food.jpg';
-  if (n.includes('paneer') || n.includes('dal') || n.includes('naan') || n.includes('curry') || n.includes('butter') || n.includes('tikka') || n.includes('chicken') || n.includes('roti')) return '/images/north-indian.jpg';
+  if (n.includes('biryani') || n.includes('pulao')) return imgUrl('biryani.jpg');
+  if (n.includes('dosa') || n.includes('idli') || n.includes('vada') || n.includes('upma') || n.includes('uttapam')) return imgUrl('south-indian.jpg');
+  if (n.includes('noodle') || n.includes('fried rice') || n.includes('manchurian') || n.includes('momos') || n.includes('chilli')) return imgUrl('chinese.jpg');
+  if (n.includes('prawn') || n.includes('fish') || n.includes('crab') || n.includes('seafood')) return imgUrl('seafood.jpg');
+  if (n.includes('gulab') || n.includes('cake') || n.includes('ice cream') || n.includes('kheer') || n.includes('dessert') || n.includes('brownie') || n.includes('halwa') || n.includes('rasmalai')) return imgUrl('desserts.jpg');
+  if (n.includes('salad') || n.includes('bowl') || n.includes('soup') || n.includes('sprout')) return imgUrl('healthy.jpg');
+  if (n.includes('chaat') || n.includes('puri') || n.includes('samosa') || n.includes('pav') || n.includes('vada pav')) return imgUrl('street-food.jpg');
+  if (n.includes('paneer') || n.includes('dal') || n.includes('naan') || n.includes('curry') || n.includes('butter') || n.includes('tikka') || n.includes('chicken') || n.includes('roti')) return imgUrl('north-indian.jpg');
   return getCuisineMeta(fallbackCuisine).image;
 }
 
@@ -390,7 +393,7 @@ export function App() {
     if (!user) return;
     const token = getStoredToken();
     if (!token) return;
-    const es = new EventSource(`/api/orders/stream?token=${encodeURIComponent(token)}`);
+    const es = new EventSource(apiUrl(`/api/orders/stream?token=${encodeURIComponent(token)}`));
     es.addEventListener('order_update', (evt) => {
       try {
         const updated = JSON.parse((evt as MessageEvent).data) as Order;
@@ -1029,7 +1032,12 @@ export function App() {
               ) : (
                 /* Home Discovery Feed */
                 <div>
-                  <div className="hero-banner">
+                  <div
+                    className="hero-banner"
+                    style={{
+                      backgroundImage: `linear-gradient(95deg, rgba(17, 24, 39, 0.92) 0%, rgba(17, 24, 39, 0.72) 55%, rgba(17, 24, 39, 0.25) 100%), url('${imgUrl('hero-feast.jpg')}')`,
+                    }}
+                  >
                     <div style={{ flex: 1 }}>
                       <h1>
                         {getGreeting()}, {user.name.split(' ')[0]}!

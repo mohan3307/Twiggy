@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: twiggy-genie-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install && npm run build:server
+    startCommand: node dist/server/index.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: DB_PATH
+        value: ./twiggy.db
+      - key: ORDER_SIM_INTERVAL_MS
+        value: "10000"
+      - key: OPENROUTER_MODEL
+        value: google/gemini-2.0-flash-001
+      - key: OPENROUTER_API_KEY
+        sync: false

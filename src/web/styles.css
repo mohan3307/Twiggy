@@ -338,8 +338,10 @@ textarea {
 
 /* ---------- Hero Promo Banner ---------- */
 .hero-banner {
-  background: linear-gradient(95deg, rgba(17, 24, 39, 0.92) 0%, rgba(17, 24, 39, 0.72) 55%, rgba(17, 24, 39, 0.25) 100%),
-    url('/images/hero-feast.jpg') center/cover no-repeat;
+  background-color: #1f2937;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
   color: #fff;
   border-radius: 20px;
   padding: 34px 32px;
