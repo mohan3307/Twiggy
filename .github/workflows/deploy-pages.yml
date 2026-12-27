@@ -27,7 +27,7 @@ jobs:
       - name: Build frontend for GitHub Pages
         env:
           VITE_BASE: /Twiggy/
-          VITE_API_URL: ${{ vars.RENDER_API_URL || 'https://twiggy-genie-api.onrender.com' }}
+          VITE_API_URL: ${{ vars.RENDER_API_URL || 'https://twiggy-hm57.onrender.com' }}
         run: npm run build:web
       - uses: actions/upload-pages-artifact@v3
         with:
